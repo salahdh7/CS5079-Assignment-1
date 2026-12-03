@@ -1,0 +1,5 @@
+{
+  "model": "Logistic Regression",
+  "artifact": "logistic.joblib",
+  "reason": "Macro F1 0.769 is within 0.02 of DistilBERT (0.778), and it runs at 0.057 ms per review on CPU versus 125.445 ms, with a 0.5 MiB model versus 256.1 MiB."
+}
