@@ -1,16 +1,13 @@
 import json
 import re
-from collections import Counter
 
 import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 ARTIFACT_DIR = "sentiment_outputs"
 PRIOR_REVIEWS = 10
-KEYWORD_STOP_WORDS = (ENGLISH_STOP_WORDS | {"game", "games", "review", "reviews"}) - {"no", "not", "never"}
 
 ASPECT_TERMS = {
     "Gameplay": ["gameplay", "combat", "controls", "mechanics", "difficulty", "movement", "puzzles", "level design", "crafting"],
@@ -92,20 +89,6 @@ def summarise_aspects(passages):
     return summary
 
 
-def top_keywords(reviews):
-    rows = []
-    for label, sentiment in ((1, "Positive"), (0, "Negative")):
-        counts = Counter()
-        for text in reviews.loc[reviews["label"] == label, "review_clean"].dropna():
-            words = re.findall(r"[a-z]{2,}", str(text))
-            terms = {w for w in words if w not in KEYWORD_STOP_WORDS}
-            terms.update(f"{a} {b}" for a, b in zip(words, words[1:]) if a not in KEYWORD_STOP_WORDS and b not in KEYWORD_STOP_WORDS)
-            counts.update(terms)
-        for term, count in sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:5]:
-            rows.append({"Steam vote": sentiment, "Keyword": term, "Reviews": count})
-    return pd.DataFrame(rows)
-
-
 st.set_page_config(page_title="Steam Game Review Analyser", layout="wide")
 st.title("Steam Game Review Analyser")
 st.caption(f"Active model: **{selected_name}** — {selection_reason}")
@@ -136,9 +119,6 @@ with tab1:
 
     st.subheader("Aspect Breakdown")
     st.dataframe(aspects_df, width="stretch")
-
-    st.subheader("Top Keywords by Steam Vote")
-    st.dataframe(top_keywords(game_reviews), width="stretch")
 
     st.subheader("Example Review Passages")
     if not passages.empty:
