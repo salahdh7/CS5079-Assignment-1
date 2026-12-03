@@ -1,0 +1,5 @@
+{
+  "model": "Logistic Regression",
+  "artifact": "logistic.joblib",
+  "reason": "Highest validation macro F1 and fastest of the models within the tolerance."
+}
